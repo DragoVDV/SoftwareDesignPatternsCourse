@@ -1,0 +1,98 @@
+.bell {
+  position: relative;
+}
+
+.bell__button {
+  position: relative;
+  border: none;
+  background: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.bell__count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+.bell__dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: min(340px, calc(100vw - 1.5rem));
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 0.75rem;
+}
+
+.bell__head {
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.bell__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bell__list li {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bell__list p {
+  margin: 0 0 0.25rem;
+}
+
+.bell__item--unread {
+  background: #eff6ff;
+}
+
+.calendar td,
+.calendar th {
+  min-width: 90px;
+  vertical-align: top;
+}
+
+.calendar__rest {
+  background: var(--color-bg);
+}
+
+.calendar__current {
+  outline: 2px solid var(--color-primary);
+}
+
+.calendar__today {
+  background: #eff6ff;
+}
+
+.calendar__workout {
+  display: block;
+  font-weight: 600;
+}
+
+.calendar__meta {
+  font-size: 0.75rem;
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.period-picker .field {
+  flex-direction: row;
+  align-items: center;
+}
