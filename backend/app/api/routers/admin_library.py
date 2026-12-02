@@ -6,7 +6,13 @@ from fastapi import APIRouter, Response, status
 
 from app.api.deps import AdminUser, Services
 from app.schemas.common import ErrorResponse
-from app.schemas.library import ExerciseIn, ExerciseOut, WorkoutDetailOut, WorkoutIn
+from app.schemas.library import (
+    ExerciseIn,
+    ExerciseOut,
+    WorkoutDetailOut,
+    WorkoutIn,
+    WorkoutSummaryOut,
+)
 from app.services.profile_service import to_profile_data
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -42,6 +48,11 @@ def update_exercise(
 def delete_exercise(exercise_id: int, _admin: AdminUser, services: Services) -> Response:
     services.library_admin.delete_exercise(exercise_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/workouts", summary="All workouts, including private ones")
+def list_all_workouts(admin: AdminUser, services: Services) -> list[WorkoutSummaryOut]:
+    return services.library.list_workouts(to_profile_data(admin), include_private=True)
 
 
 @router.post(
