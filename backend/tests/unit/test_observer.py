@@ -97,4 +97,4 @@ def test_statistics_listener_sends_weekly_summary() -> None:
     assert metrics.calls[0] == (date(2026, 11, 30), date(2026, 12, 2))
     user_id, message = notifier.messages[0]
     assert user_id == 1
-    assert "3 тренувань" in message and "900 ккал" in message and "Серія: 4" in message
+    assert "Тренувань цього тижня: 3" in message and "900 ккал" in message and "Серія: 4" in message

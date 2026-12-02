@@ -7,7 +7,7 @@ from app.domain.events.ports import MetricsProvider, Notifier
 
 WEEKLY_SUMMARY = (
     "Тренування «{workout}» зараховано: {calories:.0f} ккал за {minutes:.0f} хв. "
-    "Цього тижня: {week_workouts} тренувань, {week_calories:.0f} ккал. "
+    "Тренувань цього тижня: {week_workouts}, спалено {week_calories:.0f} ккал. "
     "Серія: {streak} дн."
 )
 
