@@ -114,3 +114,17 @@ def test_workout_with_history_cannot_be_deleted(
 
 def test_delete_missing_exercise_returns_404(client: TestClient, admin: ApiUser) -> None:
     assert client.delete("/api/admin/exercises/999", headers=admin.headers).status_code == 404
+
+
+def test_admin_lists_private_workouts(client: TestClient, admin: ApiUser, user: ApiUser) -> None:
+    run_id = create_exercise(client, admin, "Run")
+    create_workout(client, admin, workout_body(run_id, name="Hidden", is_public=False))
+
+    admin_names = [
+        w["name"] for w in client.get("/api/admin/workouts", headers=admin.headers).json()
+    ]
+    public_names = [w["name"] for w in client.get("/api/workouts").json()]
+
+    assert admin_names == ["Hidden"]
+    assert public_names == []
+    assert client.get("/api/admin/workouts", headers=user.headers).status_code == 403

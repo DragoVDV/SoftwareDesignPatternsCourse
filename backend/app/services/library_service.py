@@ -31,8 +31,9 @@ class LibraryService:
         profile: ProfileData,
         workout_type: WorkoutType | None = None,
         difficulty: FitnessLevel | None = None,
+        include_private: bool = False,
     ) -> list[WorkoutSummaryOut]:
-        records = self._workouts.find(workout_type, difficulty)
+        records = self._workouts.find(workout_type, difficulty, include_private)
         return [
             present_summary(record, self._assembler.assemble(as_workout_record(record)), profile)
             for record in records
