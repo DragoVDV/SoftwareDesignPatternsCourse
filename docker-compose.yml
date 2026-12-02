@@ -21,6 +21,7 @@ services:
       DATABASE_URL: postgresql+psycopg://fitapp:fitapp@db:5432/fitapp
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       NOTIFICATIONS_DRY_RUN: "true"
+      SCHEDULER_ENABLED: "true"
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@fitapp.dev}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
       CORS_ORIGINS: http://localhost:5173

@@ -80,9 +80,8 @@ def test_workouts_inside_dates_count_and_complete_challenge(
     done = client.get(f"/api/challenges/{challenge_id}", headers=user.headers).json()
     assert halfway["progress"] == 1 and halfway["completed"] is False
     assert done["progress"] == 2 and done["completed"] is True
-    notifications = client.get("/api/notifications", headers=user.headers)
-    if notifications.status_code == 200:
-        assert any("виконано" in item["message"] for item in notifications.json()["items"])
+    notifications = client.get("/api/notifications", headers=user.headers).json()["items"]
+    assert any("виконано" in item["message"] for item in notifications)
 
 
 def test_missing_challenge_returns_404(client: TestClient, user: ApiUser) -> None:

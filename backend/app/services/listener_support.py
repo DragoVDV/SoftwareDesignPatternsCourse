@@ -3,8 +3,6 @@
 from collections.abc import Callable
 
 from app.domain.events import WorkoutCompletedEvent, WorkoutEventListener
-from app.models import Notification
-from app.repositories.notification_repository import NotificationRepository
 
 
 class TransactionalListener:
@@ -24,14 +22,3 @@ class TransactionalListener:
         except Exception:
             self._rollback()
             raise
-
-
-class InAppNotifier:
-    """Notifier that stores the message as an in-app notification."""
-
-    def __init__(self, notifications: NotificationRepository) -> None:
-        self._notifications = notifications
-
-    def notify(self, user_id: int, message: str) -> None:
-        self._notifications.add(Notification(user_id=user_id, message=message))
-        self._notifications.commit()
