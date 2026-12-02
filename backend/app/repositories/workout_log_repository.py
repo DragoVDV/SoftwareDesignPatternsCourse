@@ -90,6 +90,14 @@ class WorkoutLogRepository(Repository):
             days.setdefault(user_id, set()).add(completed_at.date())
         return days
 
-    def list_between(self, start: datetime, end: datetime) -> list[WorkoutLog]:
-        query = _within(select(WorkoutLog), start, end).order_by(WorkoutLog.completed_at)
+    def list_between(
+        self, start: datetime, end: datetime, user_id: int | None = None
+    ) -> list[WorkoutLog]:
+        query = (
+            _within(select(WorkoutLog), start, end)
+            .options(selectinload(WorkoutLog.workout))
+            .order_by(WorkoutLog.completed_at, WorkoutLog.id)
+        )
+        if user_id is not None:
+            query = query.where(WorkoutLog.user_id == user_id)
         return list(self._session.scalars(query))
