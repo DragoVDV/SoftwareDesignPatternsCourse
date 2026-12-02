@@ -8,19 +8,30 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.security import TokenService
 from app.core.time import utc_now
-from app.domain.events import StatisticsListener, WorkoutEventListener, WorkoutEventPublisher
+from app.domain.events import (
+    AchievementListener,
+    ChallengeListener,
+    StatisticsListener,
+    WorkoutEventListener,
+    WorkoutEventPublisher,
+)
 from app.domain.workouts import WorkoutAssembler, WorkoutFactoryProvider
 from app.repositories.notification_repository import NotificationRepository
 from app.repositories.program_repository import ProgramRepository
+from app.repositories.social_repository import AchievementRepository, ChallengeRepository
 from app.repositories.user_repository import UserRepository, WeightRepository
 from app.repositories.workout_log_repository import WorkoutLogRepository
 from app.repositories.workout_repository import ExerciseRepository, WorkoutRepository
+from app.services.achievement_service import AchievementService
 from app.services.auth_service import AuthService
+from app.services.challenge_service import ChallengeService
 from app.services.library_admin_service import LibraryAdminService
+from app.services.leaderboard_service import LeaderboardService
 from app.services.library_service import LibraryService
 from app.services.listener_support import InAppNotifier, TransactionalListener
 from app.services.metrics_service import RepositoryMetricsProvider
 from app.services.profile_service import ProfileService
+from app.services.social_stores import RepositoryAchievementStore, RepositoryChallengeStore
 from app.services.program_service import ProgramService
 from app.services.stats_service import StatsService
 from app.services.user_admin_service import UserAdminService
@@ -100,7 +111,15 @@ class ServiceContainer:
 
     def workout_listeners(self) -> list[WorkoutEventListener]:
         """Observers of WorkoutCompletedEvent; a new reaction is one more line here."""
-        return [StatisticsListener(self.metrics, self.notifier)]
+        return [
+            StatisticsListener(self.metrics, self.notifier),
+            AchievementListener(
+                RepositoryAchievementStore(self.achievement_repo), self.metrics, self.notifier
+            ),
+            ChallengeListener(
+                RepositoryChallengeStore(self.challenge_repo), self.metrics, self.notifier
+            ),
+        ]
 
     @cached_property
     def publisher(self) -> WorkoutEventPublisher:
@@ -116,3 +135,23 @@ class ServiceContainer:
     @cached_property
     def stats(self) -> StatsService:
         return StatsService(self.metrics, self.logs, self.weights, today_utc)
+
+    @cached_property
+    def achievement_repo(self) -> AchievementRepository:
+        return AchievementRepository(self._session)
+
+    @cached_property
+    def challenge_repo(self) -> ChallengeRepository:
+        return ChallengeRepository(self._session)
+
+    @cached_property
+    def achievements(self) -> AchievementService:
+        return AchievementService(self.achievement_repo, self.metrics)
+
+    @cached_property
+    def challenges(self) -> ChallengeService:
+        return ChallengeService(self.challenge_repo, today_utc)
+
+    @cached_property
+    def leaderboard(self) -> LeaderboardService:
+        return LeaderboardService(self.logs, today_utc)
