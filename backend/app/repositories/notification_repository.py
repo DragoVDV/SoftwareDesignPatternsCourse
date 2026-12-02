@@ -1,6 +1,6 @@
 """Queries for in-app notifications."""
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.models import Notification
 from app.repositories.base import Repository
@@ -26,6 +26,14 @@ class NotificationRepository(Repository):
             Notification.user_id == user_id, Notification.is_read.is_(False)
         )
         return self._session.scalar(query) or 0
+
+    def mark_all_read(self, user_id: int) -> int:
+        statement = (
+            update(Notification)
+            .where(Notification.user_id == user_id, Notification.is_read.is_(False))
+            .values(is_read=True)
+        )
+        return self._session.execute(statement).rowcount
 
     def get_for_user(self, notification_id: int, user_id: int) -> Notification | None:
         query = select(Notification).where(

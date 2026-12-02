@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.security import TokenService
 from app.core.time import utc_now
+from app.domain.notifications import NotificationService
 from app.domain.events import (
     AchievementListener,
     ChallengeListener,
@@ -18,6 +19,7 @@ from app.domain.events import (
 from app.domain.workouts import WorkoutAssembler, WorkoutFactoryProvider
 from app.repositories.notification_repository import NotificationRepository
 from app.repositories.program_repository import ProgramRepository
+from app.repositories.reminder_repository import ReminderRepository
 from app.repositories.social_repository import AchievementRepository, ChallengeRepository
 from app.repositories.user_repository import UserRepository, WeightRepository
 from app.repositories.workout_log_repository import WorkoutLogRepository
@@ -27,12 +29,15 @@ from app.services.auth_service import AuthService
 from app.services.challenge_service import ChallengeService
 from app.services.library_admin_service import LibraryAdminService
 from app.services.leaderboard_service import LeaderboardService
+from app.services.inbox_service import InboxService
 from app.services.library_service import LibraryService
-from app.services.listener_support import InAppNotifier, TransactionalListener
+from app.services.listener_support import TransactionalListener
 from app.services.metrics_service import RepositoryMetricsProvider
+from app.services.notification_support import UserNotifier, build_notification_service
 from app.services.profile_service import ProfileService
 from app.services.social_stores import RepositoryAchievementStore, RepositoryChallengeStore
 from app.services.program_service import ProgramService
+from app.services.reminder_service import ReminderService
 from app.services.stats_service import StatsService
 from app.services.user_admin_service import UserAdminService
 from app.services.workout_session_facade import WorkoutSessionFacade
@@ -106,8 +111,12 @@ class ServiceContainer:
         return RepositoryMetricsProvider(self.logs, today_utc)
 
     @cached_property
-    def notifier(self) -> InAppNotifier:
-        return InAppNotifier(self.notifications)
+    def notification_service(self) -> NotificationService:
+        return build_notification_service(self._settings, self.notifications)
+
+    @cached_property
+    def notifier(self) -> UserNotifier:
+        return UserNotifier(self.users, self.notification_service)
 
     def workout_listeners(self) -> list[WorkoutEventListener]:
         """Observers of WorkoutCompletedEvent; a new reaction is one more line here."""
@@ -155,3 +164,11 @@ class ServiceContainer:
     @cached_property
     def leaderboard(self) -> LeaderboardService:
         return LeaderboardService(self.logs, today_utc)
+
+    @cached_property
+    def reminders(self) -> ReminderService:
+        return ReminderService(ReminderRepository(self._session), self.notification_service)
+
+    @cached_property
+    def inbox(self) -> InboxService:
+        return InboxService(self.notifications)
