@@ -1,8 +1,9 @@
 import type { WorkoutNode } from "../api/types";
-import { formatNumber } from "../utils/format";
+import { formatNumber, pluralize } from "../utils/format";
 
 function describe(node: WorkoutNode): string {
-  if (node.kind === "BLOCK") return node.rounds ? `${node.rounds} кола` : "блок";
+  if (node.kind === "BLOCK")
+    return node.rounds ? pluralize(node.rounds, ["коло", "кола", "кіл"]) : "блок";
   const parts: string[] = [];
   if (node.sets) parts.push(`${node.sets} підх.`);
   if (node.reps) parts.push(`${node.reps} повт.`);
