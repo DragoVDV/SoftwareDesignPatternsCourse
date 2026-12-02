@@ -26,6 +26,7 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--cov=app --cov-report=term-missing --cov-fail-under=80"
+filterwarnings = ["ignore:The anyio.abc.BlockingPortal alias:DeprecationWarning"]
 
 [tool.coverage.run]
 omit = ["app/scheduler.py"]
