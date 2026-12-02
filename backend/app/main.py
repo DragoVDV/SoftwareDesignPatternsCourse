@@ -16,6 +16,7 @@ from app.api.routers import (
     me,
     notifications,
     programs,
+    reports,
     sessions,
     social,
 )
@@ -32,6 +33,7 @@ ROUTERS: list[APIRouter] = [
     sessions.router,
     social.router,
     notifications.router,
+    reports.router,
     admin_users.router,
     admin_library.router,
     admin_social.router,
