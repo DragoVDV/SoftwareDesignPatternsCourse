@@ -7,12 +7,14 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.security import TokenService
 from app.domain.workouts import WorkoutAssembler, WorkoutFactoryProvider
+from app.repositories.program_repository import ProgramRepository
 from app.repositories.user_repository import UserRepository, WeightRepository
 from app.repositories.workout_repository import ExerciseRepository, WorkoutRepository
 from app.services.auth_service import AuthService
 from app.services.library_admin_service import LibraryAdminService
 from app.services.library_service import LibraryService
 from app.services.profile_service import ProfileService
+from app.services.program_service import ProgramService
 from app.services.user_admin_service import UserAdminService
 
 
@@ -62,3 +64,7 @@ class ServiceContainer:
     @cached_property
     def library_admin(self) -> LibraryAdminService:
         return LibraryAdminService(self.exercises, self.workouts, self.assembler)
+
+    @cached_property
+    def programs(self) -> ProgramService:
+        return ProgramService(ProgramRepository(self._session), self.workouts)

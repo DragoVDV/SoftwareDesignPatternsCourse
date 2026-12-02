@@ -55,7 +55,7 @@ def _resolve_exercises(items: list[dict[str, Any]], ids: dict[str, int]) -> list
 
 
 def seed_workouts(services: ServiceContainer) -> None:
-    ids = {exercise.name: exercise.id for exercise in services.exercises.list()}
+    ids = {exercise.name: exercise.id for exercise in services.exercises.find()}
     for raw in WORKOUTS:
         if services.workouts.get_by_name(raw["name"]) is not None:
             continue
