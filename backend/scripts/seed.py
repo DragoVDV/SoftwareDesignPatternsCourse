@@ -15,7 +15,7 @@ from app.domain.enums import Role
 from app.schemas.auth import RegisterRequest
 from app.schemas.library import ExerciseIn, WorkoutIn
 from app.services.container import ServiceContainer
-from scripts.seed_library import EXERCISES, WORKOUTS
+from scripts.seed_library import EXERCISES, LEGACY_NAMES, WORKOUTS
 from scripts.seed_social import ACHIEVEMENTS, challenges
 
 logger = logging.getLogger("seed")
@@ -60,6 +60,11 @@ def seed_workouts(services: ServiceContainer) -> None:
     ids = {exercise.name: exercise.id for exercise in services.exercises.find()}
     for raw in WORKOUTS:
         if services.workouts.get_by_name(raw["name"]) is not None:
+            continue
+        legacy = services.workouts.get_by_name(LEGACY_NAMES.get(raw["name"], ""))
+        if legacy is not None:
+            legacy.name = raw["name"]
+            services.workouts.commit()
             continue
         data = WorkoutIn(**{**raw, "items": _resolve_exercises(raw["items"], ids)})
         services.library_admin.create_workout(data, author=None)
