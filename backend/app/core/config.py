@@ -17,7 +17,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = ONE_DAY_MINUTES
     notifications_dry_run: bool = True
-    scheduler_enabled: bool = True
+    smtp_host: str = "localhost"
+    smtp_port: int = 25
+    smtp_sender: str = "noreply@fitapp.dev"
+    scheduler_enabled: bool = False
+    reminder_timezone: str = "Europe/Kyiv"
     admin_email: str = "admin@fitapp.dev"
     admin_password: str = "admin12345"
     cors_origins: str = "http://localhost:5173"
