@@ -1,0 +1,193 @@
+@startuml er_diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4A6FA5
+  ArrowColor #444444
+}
+hide circle
+hide methods
+
+title FitApp — ER-діаграма бази даних (15 таблиць)
+
+entity users {
+  * id : INTEGER <<PK>>
+  --
+  * email : VARCHAR(255) <<UK>>
+  * password_hash : VARCHAR(255)
+  * display_name : VARCHAR(100)
+  * role : VARCHAR(20) {USER, ADMIN}
+  * created_at : TIMESTAMP
+}
+
+entity user_profiles {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK, UK>>
+  * gender : VARCHAR(20)
+  * birth_date : DATE
+  * height_cm : INTEGER
+  * weight_kg : FLOAT
+  * goal : VARCHAR(20)
+  * level : VARCHAR(20)
+}
+
+entity weight_entries {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * date : DATE
+  * weight_kg : FLOAT
+}
+
+entity exercises {
+  * id : INTEGER <<PK>>
+  --
+  * name : VARCHAR(100) <<UK>>
+  * muscle_group : VARCHAR(50)
+  * workout_type : VARCHAR(20)
+  * met_value : FLOAT
+  * description : TEXT
+}
+
+entity workouts {
+  * id : INTEGER <<PK>>
+  --
+  * name : VARCHAR(100)
+  * description : TEXT
+  * type : VARCHAR(20)
+  * difficulty : VARCHAR(20)
+  * is_public : BOOLEAN
+  created_by_id : INTEGER <<FK>>
+}
+
+entity workout_items {
+  * id : INTEGER <<PK>>
+  --
+  * workout_id : INTEGER <<FK>>
+  parent_id : INTEGER <<FK self>>
+  * position : INTEGER
+  * kind : VARCHAR(20) {EXERCISE, BLOCK}
+  exercise_id : INTEGER <<FK>>
+  sets : INTEGER
+  reps : INTEGER
+  duration_min : FLOAT
+  name : VARCHAR(100)
+  rounds : INTEGER
+}
+
+entity training_programs {
+  * id : INTEGER <<PK>>
+  --
+  * owner_id : INTEGER <<FK>>
+  * name : VARCHAR(100)
+  * goal : VARCHAR(20)
+  * weeks : INTEGER
+  * created_at : TIMESTAMP
+}
+
+entity program_days {
+  * id : INTEGER <<PK>>
+  --
+  * program_id : INTEGER <<FK>>
+  * week_number : INTEGER
+  * day_of_week : INTEGER
+  * workout_id : INTEGER <<FK>>
+  ..
+  UK(program_id, week_number, day_of_week)
+}
+
+entity workout_logs {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * workout_id : INTEGER <<FK>>
+  * completed_at : TIMESTAMP
+  * duration_min : FLOAT
+  * calories_burned : FLOAT
+  * exercises_count : INTEGER
+}
+
+entity achievements {
+  * id : INTEGER <<PK>>
+  --
+  * code : VARCHAR(50) <<UK>>
+  * title : VARCHAR(100)
+  * description : TEXT
+  * metric : VARCHAR(20)
+  * threshold : FLOAT
+}
+
+entity user_achievements {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * achievement_id : INTEGER <<FK>>
+  * earned_at : TIMESTAMP
+  ..
+  UK(user_id, achievement_id)
+}
+
+entity challenges {
+  * id : INTEGER <<PK>>
+  --
+  * title : VARCHAR(100)
+  * description : TEXT
+  * metric : VARCHAR(20)
+  * target_value : FLOAT
+  * start_date : DATE
+  * end_date : DATE
+}
+
+entity challenge_participations {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * challenge_id : INTEGER <<FK>>
+  * progress : FLOAT
+  * completed : BOOLEAN
+  * joined_at : TIMESTAMP
+  ..
+  UK(user_id, challenge_id)
+}
+
+entity reminders {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * day_of_week : INTEGER
+  * time : TIME
+  * channel : VARCHAR(20)
+  * active : BOOLEAN
+}
+
+entity notifications {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * message : TEXT
+  * is_read : BOOLEAN
+  * created_at : TIMESTAMP
+}
+
+users ||--o| user_profiles
+users ||--o{ weight_entries
+users |o--o{ workouts : created_by
+users ||--o{ training_programs : owner
+users ||--o{ workout_logs
+users ||--o{ user_achievements
+users ||--o{ challenge_participations
+users ||--o{ reminders
+users ||--o{ notifications
+
+workouts ||--o{ workout_items
+workout_items |o--o{ workout_items : parent
+exercises |o--o{ workout_items
+training_programs ||--|{ program_days
+workouts ||--o{ program_days
+workouts ||--o{ workout_logs
+achievements ||--o{ user_achievements
+challenges ||--o{ challenge_participations
+@enduml

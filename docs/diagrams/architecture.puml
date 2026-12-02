@@ -1,0 +1,51 @@
+@startuml architecture
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BorderColor #4A6FA5
+}
+
+title FitApp — шарова архітектура
+
+actor "Користувач /\nАдміністратор" as Person
+
+node "frontend (nginx :3000)" {
+  rectangle "React SPA\n(pages, components)" as Pages #E3F2FD
+  rectangle "TanStack Query hooks\n(src/queries)" as Hooks #E3F2FD
+  rectangle "API-клієнт\n(src/api, JWT)" as Client #E3F2FD
+}
+
+node "backend (FastAPI :8000)" {
+  rectangle "api\nроутери, Pydantic-схеми,\nDepends, мапінг помилок" as Api #FFF8E1
+  rectangle "services\nFacade, ServiceContainer,\nрепозиторні адаптери портів" as Services #E8F5E9
+  rectangle "domain\nGoF-патерни, бізнес-правила\n(лише stdlib)" as Domain #F3E5F5
+  rectangle "repositories\nдоступ до даних (SQLAlchemy)" as Repos #FBE9E7
+  rectangle "models\nORM-таблиці" as Models #FBE9E7
+  rectangle "scheduler\nAPScheduler (нагадування)" as Scheduler #ECEFF1
+  rectangle "core\nconfig, БД, JWT, bcrypt,\nSMTP / push клієнти" as Core #ECEFF1
+}
+
+database "PostgreSQL 16" as DB
+
+Person --> Pages
+Pages --> Hooks
+Hooks --> Client
+Client --> Api : HTTP /api (JSON)
+
+Api --> Services
+Services --> Domain
+Services --> Repos
+Repos --> Models
+Models --> DB
+Scheduler --> Services
+Services ..> Core
+Api ..> Core
+
+note right of Domain
+  Залежності спрямовані всередину:
+  domain не імпортує ні ORM, ні FastAPI.
+  Порти домену (Protocol) реалізуються
+  у services (принцип DIP).
+end note
+@enduml
