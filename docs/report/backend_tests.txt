@@ -1,0 +1,75 @@
+app\domain\profile.py                            26      0   100%
+app\domain\programs\__init__.py                   4      0   100%
+app\domain\programs\builder.py                   49      0   100%
+app\domain\programs\generator.py                 37      0   100%
+app\domain\programs\program.py                   27      0   100%
+app\domain\ranking\__init__.py                    3      0   100%
+app\domain\ranking\leaderboard.py                25      0   100%
+app\domain\ranking\strategies.py                 20      0   100%
+app\domain\reports\__init__.py                    5      0   100%
+app\domain\reports\average_activity.py           24      0   100%
+app\domain\reports\base.py                       63      0   100%
+app\domain\reports\popular_workouts.py           22      0   100%
+app\domain\reports\user_progress.py              35      0   100%
+app\domain\stats.py                              23      0   100%
+app\domain\workouts\__init__.py                   5      0   100%
+app\domain\workouts\assembler.py                 54      0   100%
+app\domain\workouts\calorie_strategies.py        20      0   100%
+app\domain\workouts\components.py                79      0   100%
+app\domain\workouts\factories.py                 39      0   100%
+app\main.py                                      32      2    94%   48, 51
+app\models\__init__.py                            7      0   100%
+app\models\notification.py                       24      0   100%
+app\models\program.py                            27      0   100%
+app\models\social.py                             42      0   100%
+app\models\types.py                               5      0   100%
+app\models\user.py                               33      0   100%
+app\models\workout.py                            39      0   100%
+app\models\workout_log.py                        17      0   100%
+app\repositories\__init__.py                      0      0   100%
+app\repositories\base.py                         17      0   100%
+app\repositories\notification_repository.py      19      0   100%
+app\repositories\program_repository.py           12      0   100%
+app\repositories\reminder_repository.py          15      0   100%
+app\repositories\social_repository.py            43      0   100%
+app\repositories\user_repository.py              26      2    92%   26, 33
+app\repositories\workout_log_repository.py       49      0   100%
+app\repositories\workout_repository.py           42      0   100%
+app\schemas\__init__.py                           0      0   100%
+app\schemas\auth.py                              16      0   100%
+app\schemas\common.py                            15      0   100%
+app\schemas\library.py                           70      2    97%   43, 45
+app\schemas\notification.py                      24      0   100%
+app\schemas\program.py                           30      0   100%
+app\schemas\report.py                            25      0   100%
+app\schemas\session.py                           26      0   100%
+app\schemas\social.py                            60      0   100%
+app\schemas\user.py                              52      0   100%
+app\services\__init__.py                          0      0   100%
+app\services\achievement_service.py              43      0   100%
+app\services\auth_service.py                     29      1    97%   46
+app\services\challenge_service.py                52      0   100%
+app\services\container.py                       126      0   100%
+app\services\inbox_service.py                    21      0   100%
+app\services\leaderboard_service.py              27      0   100%
+app\services\library_admin_service.py            95      0   100%
+app\services\library_service.py                  31      0   100%
+app\services\listener_support.py                 12      0   100%
+app\services\metrics_service.py                  17      0   100%
+app\services\notification_support.py             31      0   100%
+app\services\profile_service.py                  29      0   100%
+app\services\program_service.py                  59      0   100%
+app\services\records.py                           7      0   100%
+app\services\reminder_service.py                 46      0   100%
+app\services\report_service.py                   32      0   100%
+app\services\social_stores.py                    24      1    96%   50
+app\services\stats_service.py                    28      0   100%
+app\services\user_admin_service.py               18      0   100%
+app\services\workout_presenter.py                21      0   100%
+app\services\workout_session_facade.py           41      0   100%
+---------------------------------------------------------------------------
+TOTAL                                          2792     17    99%
+
+Required test coverage of 80% reached. Total coverage: 99.39%
+
+======================= 215 passed in 80.31s (0:01:20) ========================

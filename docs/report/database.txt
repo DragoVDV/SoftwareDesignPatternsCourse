@@ -1,0 +1,39 @@
+                 List of relations
+ Schema |           Name           | Type  | Owner  
+--------+--------------------------+-------+--------
+ public | achievements             | table | fitapp
+ public | alembic_version          | table | fitapp
+ public | challenge_participations | table | fitapp
+ public | challenges               | table | fitapp
+ public | exercises                | table | fitapp
+ public | notifications            | table | fitapp
+ public | program_days             | table | fitapp
+ public | reminders                | table | fitapp
+ public | training_programs        | table | fitapp
+ public | user_achievements        | table | fitapp
+ public | user_profiles            | table | fitapp
+ public | users                    | table | fitapp
+ public | weight_entries           | table | fitapp
+ public | workout_items            | table | fitapp
+ public | workout_logs             | table | fitapp
+ public | workouts                 | table | fitapp
+(16 rows)
+
+ users 
+-------
+     2
+(1 row)
+
+              name               |   type   |  difficulty  
+---------------------------------+----------+--------------
+ Кардіо-інтервали (beginner)     | CARDIO   | BEGINNER
+ Кардіо-інтервали (intermediate) | CARDIO   | INTERMEDIATE
+ Кардіо-інтервали (advanced)     | CARDIO   | ADVANCED
+ Силове коло (beginner)          | STRENGTH | BEGINNER
+ Силове коло (intermediate)      | STRENGTH | INTERMEDIATE
+ Силове коло (advanced)          | STRENGTH | ADVANCED
+ Йога-потік (beginner)           | YOGA     | BEGINNER
+ Йога-потік (intermediate)       | YOGA     | INTERMEDIATE
+ Йога-потік (advanced)           | YOGA     | ADVANCED
+(9 rows)
+

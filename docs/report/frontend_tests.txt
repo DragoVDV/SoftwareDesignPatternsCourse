@@ -1,0 +1,22 @@
+
+ RUN  v3.2.7 C:/Workspace/University/course_work_dosk/SoftwareDesignPatternsCourse/frontend
+
+ ✓ src/utils/utils.test.ts (11 tests) 11ms
+ ✓ src/api/client.test.ts (6 tests) 17ms
+ ✓ src/pages/fitness.test.tsx (7 tests) 699ms
+ ✓ src/pages/profile/profile.test.tsx (2 tests) 756ms
+   ✓ profile page > saves a new profile and then shows BMI  537ms
+ ✓ src/pages/social.test.tsx (5 tests) 786ms
+ ✓ src/pages/admin/admin.test.tsx (5 tests) 1319ms
+   ✓ admin workout editor > builds a strength workout with a nested block and sends sets × reps only  685ms
+   ✓ admin catalog pages > creates an exercise and shows a 409 error on delete  373ms
+ ✓ src/auth/auth.test.tsx (8 tests) 2049ms
+   ✓ authentication flow > logs in, stores the token and shows the dashboard  581ms
+   ✓ authentication flow > shows the server error on wrong credentials  582ms
+   ✓ authentication flow > validates the password length before registering  638ms
+
+ Test Files  7 passed (7)
+      Tests  44 passed (44)
+   Start at  22:31:44
+   Duration  6.45s (transform 856ms, setup 3.51s, collect 10.79s, tests 5.64s, environment 9.60s, prepare 1.55s)
+
