@@ -64,3 +64,4 @@ class WorkoutItem(Base):
 
     workout: Mapped[Workout] = relationship(back_populates="items")
     exercise: Mapped[Exercise | None] = relationship()
+    parent: Mapped["WorkoutItem | None"] = relationship(remote_side="WorkoutItem.id")
