@@ -1,5 +1,8 @@
 """Application entry point: builds the FastAPI app."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,11 +14,14 @@ from app.api.routers import (
     auth,
     library,
     me,
+    notifications,
     programs,
     sessions,
     social,
 )
 from app.core.config import get_settings
+from app.core.database import SessionLocal
+from app.scheduler import ReminderScheduler
 
 API_PREFIX = "/api"
 ROUTERS: list[APIRouter] = [
@@ -25,10 +31,22 @@ ROUTERS: list[APIRouter] = [
     programs.router,
     sessions.router,
     social.router,
+    notifications.router,
     admin_users.router,
     admin_library.router,
     admin_social.router,
 ]
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    scheduler = ReminderScheduler(SessionLocal, settings) if settings.scheduler_enabled else None
+    if scheduler is not None:
+        scheduler.start()
+    yield
+    if scheduler is not None:
+        scheduler.stop()
 
 
 def create_app() -> FastAPI:
@@ -37,6 +55,7 @@ def create_app() -> FastAPI:
         title="FitApp API",
         description="REST API for planning workouts and tracking progress.",
         version="0.1.0",
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
