@@ -18,3 +18,4 @@ repos:
         entry: bash tools/check_file_length.sh
         language: system
         files: \.(py|ts|tsx)$
+        exclude: ^backend/alembic/versions/
