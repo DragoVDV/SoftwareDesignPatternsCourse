@@ -4,7 +4,17 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_error_handlers
-from app.api.routers import admin_library, admin_users, auth, library, me, programs, sessions
+from app.api.routers import (
+    admin_library,
+    admin_social,
+    admin_users,
+    auth,
+    library,
+    me,
+    programs,
+    sessions,
+    social,
+)
 from app.core.config import get_settings
 
 API_PREFIX = "/api"
@@ -14,8 +24,10 @@ ROUTERS: list[APIRouter] = [
     library.router,
     programs.router,
     sessions.router,
+    social.router,
     admin_users.router,
     admin_library.router,
+    admin_social.router,
 ]
 
 
