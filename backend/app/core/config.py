@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = ONE_DAY_MINUTES
     notifications_dry_run: bool = True
     scheduler_enabled: bool = True
-    admin_email: str = "admin@fitapp.local"
+    admin_email: str = "admin@fitapp.dev"
     admin_password: str = "admin12345"
     cors_origins: str = "http://localhost:5173"
 
