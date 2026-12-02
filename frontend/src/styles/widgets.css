@@ -59,22 +59,43 @@
   background: #eff6ff;
 }
 
+.calendar table {
+  table-layout: fixed;
+  min-width: 720px;
+}
+
 .calendar td,
 .calendar th {
-  min-width: 90px;
   vertical-align: top;
 }
 
+.calendar th:first-child {
+  width: 80px;
+}
+
 .calendar__rest {
-  background: var(--color-bg);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-bg),
+    var(--color-bg) 6px,
+    #e8edf5 6px,
+    #e8edf5 8px
+  );
 }
 
-.calendar__current {
-  outline: 2px solid var(--color-primary);
+/* The current week: tinted cells and a primary marker on the week number. */
+.calendar__current td:not(.calendar__rest) {
+  background: #f5f8ff;
 }
 
-.calendar__today {
-  background: #eff6ff;
+.calendar__current th {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+  color: var(--color-primary);
+}
+
+.calendar__current td.calendar__today {
+  background: #dbeafe;
+  box-shadow: inset 0 0 0 2px var(--color-primary);
 }
 
 .calendar__workout {

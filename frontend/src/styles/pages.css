@@ -37,7 +37,7 @@
 .week-template {
   display: grid;
   gap: 0.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
@@ -196,4 +196,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+.challenge-card__footer {
+  margin-top: auto;
 }
