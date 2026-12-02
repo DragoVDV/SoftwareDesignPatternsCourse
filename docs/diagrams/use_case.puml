@@ -11,7 +11,7 @@ skinparam actor {
   BorderColor #333333
 }
 
-title Фітнес-додаток — діаграма варіантів використання
+title FitApp — діаграма варіантів використання
 
 actor "Гість" as Guest
 actor "Користувач" as User
@@ -19,6 +19,7 @@ actor "Адміністратор" as Admin
 actor "Планувальник\n(система)" as Scheduler
 
 User -|> Guest
+Admin -|> User
 
 rectangle "Фітнес-додаток" {
   usecase "Зареєструватися" as UC_Register
@@ -37,12 +38,15 @@ rectangle "Фітнес-додаток" {
   usecase "Отримати досягнення" as UC_Achievement
   usecase "Переглянути рейтинг" as UC_Leaderboard
   usecase "Приєднатися до челенджу" as UC_Challenge
+  usecase "Оновити прогрес\nчеленджу" as UC_ChallengeProgress
+  usecase "Переглянути сповіщення" as UC_Notifications
+  usecase "Звіт: мій прогрес (R1)" as UC_RepProgress
 
   usecase "Керувати бібліотекою\nтренувань і вправ" as UC_ManageLibrary
   usecase "Керувати челенджами\nі досягненнями" as UC_ManageChallenges
   usecase "Керувати користувачами" as UC_ManageUsers
-  usecase "Звіт: найпопулярніші\nтренування" as UC_RepPopular
-  usecase "Звіт: середня активність\nкористувачів за період" as UC_RepActivity
+  usecase "Звіт: найпопулярніші\nтренування (R2)" as UC_RepPopular
+  usecase "Звіт: середня активність\nкористувачів (R3)" as UC_RepActivity
 
   usecase "Надіслати нагадування\nпро тренування" as UC_SendReminder
 }
@@ -60,17 +64,19 @@ User --> UC_Progress
 User --> UC_ReminderSettings
 User --> UC_Leaderboard
 User --> UC_Challenge
+User --> UC_Notifications
 
 UC_Program <.. UC_AutoProgram : <<extend>>
 UC_Log ..> UC_Calories : <<include>>
 UC_Log <.. UC_Achievement : <<extend>>
+UC_Log <.. UC_ChallengeProgress : <<extend>>
+UC_Progress ..> UC_RepProgress : <<include>>
 
 Admin --> UC_ManageLibrary
 Admin --> UC_ManageChallenges
 Admin --> UC_ManageUsers
 Admin --> UC_RepPopular
 Admin --> UC_RepActivity
-Admin --> UC_Login
 
 Scheduler --> UC_SendReminder
 @enduml
