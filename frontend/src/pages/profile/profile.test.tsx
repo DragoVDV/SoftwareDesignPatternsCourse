@@ -33,18 +33,21 @@ describe("profile page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Зберегти" }));
 
     expect(await screen.findByText("Норма")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Профіль збережено.");
     expect(sent).toMatchObject({ birth_date: "1996-05-10", goal: "ENDURANCE", height_cm: 170 });
   });
 
   it("records a weight entry", async () => {
     loginAs();
     let posted: unknown;
+    let profile = PROFILE;
     mockApi({
-      "GET /me": { ...TEST_USER, profile: PROFILE },
+      "GET /me": () => ({ ...TEST_USER, profile }),
       "GET /notifications": NO_NOTIFICATIONS,
       "GET /me/weight": [{ id: 1, date: "2026-11-20", weight_kg: 63 }],
       "POST /me/weight": (_url: URL, init: RequestInit) => {
         posted = JSON.parse(String(init.body));
+        profile = { ...PROFILE, weight_kg: 61.5 };
         return { id: 2, date: "2026-12-02", weight_kg: 61.5 };
       },
     });
@@ -55,5 +58,7 @@ describe("profile page", () => {
 
     await waitFor(() => expect(posted).toEqual({ weight_kg: 61.5 }));
     await waitFor(() => expect(screen.getByLabelText("Поточна вага, кг")).toHaveValue(null));
+    // The profile form picks up the new weight instead of keeping the old value.
+    await waitFor(() => expect(screen.getByLabelText("Вага, кг")).toHaveValue(61.5));
   });
 });
