@@ -24,7 +24,7 @@ class LibraryService:
         self._assembler = assembler
 
     def list_exercises(self, workout_type: WorkoutType | None) -> list[Exercise]:
-        return self._exercises.list(workout_type)
+        return self._exercises.find(workout_type)
 
     def list_workouts(
         self,
@@ -32,7 +32,7 @@ class LibraryService:
         workout_type: WorkoutType | None = None,
         difficulty: FitnessLevel | None = None,
     ) -> list[WorkoutSummaryOut]:
-        records = self._workouts.list(workout_type, difficulty)
+        records = self._workouts.find(workout_type, difficulty)
         return [
             present_summary(record, self._assembler.assemble(as_workout_record(record)), profile)
             for record in records

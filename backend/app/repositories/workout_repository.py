@@ -19,7 +19,7 @@ class ExerciseRepository(Repository):
         query = select(Exercise).where(Exercise.id.in_(exercise_ids))
         return list(self._session.scalars(query))
 
-    def list(self, workout_type: WorkoutType | None = None) -> list[Exercise]:
+    def find(self, workout_type: WorkoutType | None = None) -> list[Exercise]:
         query = select(Exercise).order_by(Exercise.workout_type, Exercise.name)
         if workout_type is not None:
             query = query.where(Exercise.workout_type == workout_type)
@@ -37,7 +37,7 @@ class WorkoutRepository(Repository):
         query = select(Workout).where(Workout.id == workout_id).options(self._with_tree)
         return self._session.scalar(query)
 
-    def list(
+    def find(
         self,
         workout_type: WorkoutType | None = None,
         difficulty: FitnessLevel | None = None,
@@ -54,6 +54,9 @@ class WorkoutRepository(Repository):
 
     def get_by_name(self, name: str) -> Workout | None:
         return self._session.scalar(select(Workout).where(Workout.name == name))
+
+    def get_many(self, workout_ids: set[int]) -> list[Workout]:
+        return list(self._session.scalars(select(Workout).where(Workout.id.in_(workout_ids))))
 
     def has_logs(self, workout_id: int) -> bool:
         query = select(exists().where(WorkoutLog.workout_id == workout_id))
