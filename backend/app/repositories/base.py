@@ -17,6 +17,9 @@ class Repository:
         self._session.delete(entity)
         self._session.flush()
 
+    def flush_changes(self) -> None:
+        self._session.flush()
+
     def commit(self) -> None:
         self._session.commit()
 
