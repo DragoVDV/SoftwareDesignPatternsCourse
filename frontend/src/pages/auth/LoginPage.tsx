@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
@@ -10,22 +11,19 @@ export function LoginPage() {
   const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    setSubmitting(true);
-    setError(null);
-    try {
-      await login({ email, password });
+  const mutation = useMutation({
+    mutationFn: login,
+    onSuccess: () => {
       const from = (location.state as { from?: string } | null)?.from ?? "/";
       navigate(from, { replace: true });
-    } catch (caught) {
-      setError(errorText(caught));
-    } finally {
-      setSubmitting(false);
-    }
+    },
+  });
+  const error = mutation.isError ? errorText(mutation.error) : null;
+  const submitting = mutation.isPending;
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    mutation.mutate({ email, password });
   };
 
   return (

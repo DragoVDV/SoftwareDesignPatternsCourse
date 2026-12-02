@@ -5,7 +5,7 @@ export interface NavItem {
 
 export const USER_NAV: NavItem[] = [
   { to: "/", label: "Головна" },
-  { to: "/library", label: "Бібліотека" },
+  { to: "/workouts", label: "Бібліотека" },
   { to: "/programs", label: "Програми" },
   { to: "/progress", label: "Прогрес" },
   { to: "/achievements", label: "Досягнення" },
