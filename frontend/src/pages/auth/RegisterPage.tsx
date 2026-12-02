@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
@@ -10,28 +11,25 @@ export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ display_name: "", email: "", password: "" });
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const mutation = useMutation({
+    mutationFn: register,
+    onSuccess: () => navigate("/profile", { replace: true }),
+  });
+  const error = validationError ?? (mutation.isError ? errorText(mutation.error) : null);
+  const submitting = mutation.isPending;
 
   const update = (field: keyof typeof form) => (value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (form.password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Пароль має містити щонайменше ${MIN_PASSWORD_LENGTH} символів`);
+      setValidationError(`Пароль має містити щонайменше ${MIN_PASSWORD_LENGTH} символів`);
       return;
     }
-    setSubmitting(true);
-    setError(null);
-    try {
-      await register(form);
-      navigate("/profile", { replace: true });
-    } catch (caught) {
-      setError(errorText(caught));
-    } finally {
-      setSubmitting(false);
-    }
+    setValidationError(null);
+    mutation.mutate(form);
   };
 
   return (

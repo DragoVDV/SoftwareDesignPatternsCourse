@@ -9,6 +9,16 @@ export default defineConfig({
     port: 5173,
     proxy: { "/api": BACKEND_URL },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom", "@tanstack/react-query"],
+          charts: ["recharts"],
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     globals: true,
