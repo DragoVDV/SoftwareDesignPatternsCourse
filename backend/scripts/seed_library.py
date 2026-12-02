@@ -9,6 +9,18 @@ BEGINNER = FitnessLevel.BEGINNER
 INTERMEDIATE = FitnessLevel.INTERMEDIATE
 ADVANCED = FitnessLevel.ADVANCED
 
+LEVEL_NAMES = {BEGINNER: "початковий", INTERMEDIATE: "середній", ADVANCED: "просунутий"}
+
+# New workout name -> name used by earlier seeds (English level suffix), for renaming.
+LEGACY_NAMES: dict[str, str] = {}
+
+
+def workout_name(title: str, level: FitnessLevel) -> str:
+    name = f"{title} ({LEVEL_NAMES[level]})"
+    LEGACY_NAMES[name] = f"{title} ({level.value.lower()})"
+    return name
+
+
 # name, muscle group, type, MET, description
 EXERCISES: list[tuple[str, str, WorkoutType, float, str]] = [
     ("Біг", "ноги", CARDIO, 9.8, "Біг у помірному темпі"),
@@ -43,7 +55,7 @@ def block(name: str, rounds: int, *children: dict[str, Any]) -> dict[str, Any]:
 
 def _cardio(level: FitnessLevel, rounds: int, run_min: float) -> dict[str, Any]:
     return {
-        "name": f"Кардіо-інтервали ({level.value.lower()})",
+        "name": workout_name("Кардіо-інтервали", level),
         "description": "Розминка, інтервали бігу та ходьби, заминка",
         "type": CARDIO,
         "difficulty": level,
@@ -62,7 +74,7 @@ def _cardio(level: FitnessLevel, rounds: int, run_min: float) -> dict[str, Any]:
 
 def _strength(level: FitnessLevel, rounds: int, reps: int) -> dict[str, Any]:
     return {
-        "name": f"Силове коло ({level.value.lower()})",
+        "name": workout_name("Силове коло", level),
         "description": "Колове тренування з власною вагою",
         "type": STRENGTH,
         "difficulty": level,
@@ -81,7 +93,7 @@ def _strength(level: FitnessLevel, rounds: int, reps: int) -> dict[str, Any]:
 
 def _yoga(level: FitnessLevel, rounds: int, hold_min: float) -> dict[str, Any]:
     return {
-        "name": f"Йога-потік ({level.value.lower()})",
+        "name": workout_name("Йога-потік", level),
         "description": "Плавна послідовність асан",
         "type": YOGA,
         "difficulty": level,

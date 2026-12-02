@@ -1,5 +1,7 @@
 /** Thin fetch wrapper: adds the JWT, parses JSON and turns error bodies into ApiError. */
 
+import { translateDetail, translateIssue } from "./errorMessages";
+
 const API_BASE = "/api";
 const TOKEN_KEY = "fitapp.token";
 
@@ -44,10 +46,10 @@ interface ValidationIssue {
 
 function describeError(body: unknown, status: number): string {
   const detail = (body as { detail?: unknown } | null)?.detail;
-  if (typeof detail === "string") return detail;
+  if (typeof detail === "string") return translateDetail(detail);
   if (Array.isArray(detail)) {
     return (detail as ValidationIssue[])
-      .map((issue) => `${issue.loc?.slice(1).join(".") ?? ""}: ${issue.msg ?? ""}`)
+      .map((issue) => translateIssue(issue.loc ?? [], issue.msg ?? ""))
       .join("; ");
   }
   return `Помилка сервера (${status})`;

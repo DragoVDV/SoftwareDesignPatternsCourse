@@ -9,7 +9,7 @@ import { METRIC_UNITS, METRICS } from "../../utils/labels";
 function ChallengeCard({ challenge }: { challenge: MyChallenge }) {
   const join = useJoinChallenge();
   return (
-    <article className="card stack">
+    <article className="card stack challenge-card">
       <div className="row">
         <h2>{challenge.title}</h2>
         {challenge.completed && <span className="badge badge--success">Виконано ✓</span>}
@@ -21,23 +21,25 @@ function ChallengeCard({ challenge }: { challenge: MyChallenge }) {
         {formatDate(challenge.start_date)} — {formatDate(challenge.end_date)} · учасників:{" "}
         {challenge.participants}
       </p>
-      {challenge.joined ? (
-        <ProgressBar
-          value={challenge.progress}
-          max={challenge.target_value}
-          label={challenge.title}
-        />
-      ) : (
-        <button
-          type="button"
-          className="btn btn--primary"
-          disabled={join.isPending || !challenge.is_active}
-          onClick={() => join.mutate(challenge.id)}
-        >
-          {join.isPending ? "Приєднуємось…" : "Приєднатися"}
-        </button>
-      )}
-      {join.isError && <ErrorMessage error={join.error} />}
+      <div className="challenge-card__footer stack">
+        {challenge.joined ? (
+          <ProgressBar
+            value={challenge.progress}
+            max={challenge.target_value}
+            label={challenge.title}
+          />
+        ) : (
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={join.isPending || !challenge.is_active}
+            onClick={() => join.mutate(challenge.id)}
+          >
+            {join.isPending ? "Приєднуємось…" : "Приєднатися"}
+          </button>
+        )}
+        {join.isError && <ErrorMessage error={join.error} />}
+      </div>
     </article>
   );
 }

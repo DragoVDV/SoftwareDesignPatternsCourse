@@ -48,6 +48,39 @@ describe("authentication flow", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("validates the name and email before registering", async () => {
+    const fetchSpy = mockApi({});
+    renderApp(<App />, { route: "/register" });
+
+    await userEvent.type(screen.getByLabelText("Email"), "not-an-email");
+    await userEvent.type(screen.getByLabelText("Пароль"), "secret123");
+    await userEvent.click(screen.getByRole("button", { name: "Зареєструватися" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Вкажіть ім'я");
+
+    await userEvent.type(screen.getByLabelText("Ім'я"), "Олена");
+    await userEvent.click(screen.getByRole("button", { name: "Зареєструватися" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("коректну адресу email");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("opens the profile page after a successful registration", async () => {
+    mockApi({
+      "POST /auth/register": TEST_USER,
+      "POST /auth/login": { access_token: "jwt" },
+      "GET /me": { ...TEST_USER, profile: null },
+      "GET /me/weight": [],
+      "GET /notifications": { items: [], total: 0, unread: 0 },
+    });
+    renderApp(<App />, { route: "/register" });
+
+    await userEvent.type(screen.getByLabelText("Ім'я"), "Олена");
+    await userEvent.type(screen.getByLabelText("Email"), "user@example.com");
+    await userEvent.type(screen.getByLabelText("Пароль"), "secret123");
+    await userEvent.click(screen.getByRole("button", { name: "Зареєструватися" }));
+
+    expect(await screen.findByRole("heading", { name: "Дані профілю" })).toBeInTheDocument();
+  });
+
   it("logs out and returns to the login page", async () => {
     mockApi({ "GET /me": loginAs() });
     renderApp(<App />);

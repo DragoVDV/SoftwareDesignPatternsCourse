@@ -1,23 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
 import { errorText } from "../../utils/errors";
 
 export function LoginPage() {
   const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const mutation = useMutation({
-    mutationFn: login,
-    onSuccess: () => {
-      const from = (location.state as { from?: string } | null)?.from ?? "/";
-      navigate(from, { replace: true });
-    },
-  });
+  // GuestRoute redirects once the user is logged in.
+  const mutation = useMutation({ mutationFn: login });
   const error = mutation.isError ? errorText(mutation.error) : null;
   const submitting = mutation.isPending;
 

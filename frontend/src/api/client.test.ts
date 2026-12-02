@@ -33,7 +33,7 @@ describe("api client", () => {
     const body = { detail: [{ loc: ["body", "email"], msg: "invalid email" }] };
     mockApi({ "POST /auth/register": () => new Response(JSON.stringify(body), { status: 422 }) });
 
-    await expect(api.post("/auth/register", {})).rejects.toThrow("email: invalid email");
+    await expect(api.post("/auth/register", {})).rejects.toThrow("Email: invalid email");
   });
 
   it("calls the unauthorized handler when an authenticated request gets 401", async () => {

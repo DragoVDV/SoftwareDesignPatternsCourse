@@ -27,6 +27,11 @@
   gap: 0.75rem;
 }
 
+/* Inline forms: line buttons up with the inputs, not with the labels above them. */
+form.row {
+  align-items: flex-end;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -84,6 +89,10 @@
   margin: 0;
   padding: 0.6rem 0.85rem;
   border-radius: 8px;
+}
+
+/* An alert with a button on the right (e.g. "try again"). */
+.alert--action {
   display: flex;
   align-items: center;
   justify-content: space-between;

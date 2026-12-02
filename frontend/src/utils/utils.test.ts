@@ -7,6 +7,7 @@ import {
   isoDate,
   parseApiDate,
   percent,
+  pluralize,
   startOfWeek,
   weekdayIndex,
 } from "./format";
@@ -62,6 +63,22 @@ describe("program schedule", () => {
     expect(grid).toHaveLength(2);
     expect(grid[0].every((day) => day === null)).toBe(true);
     expect(grid[1][2]?.workout.name).toBe("Силове");
+  });
+});
+
+describe("pluralize", () => {
+  it("picks the Ukrainian plural form", () => {
+    const forms: [string, string, string] = ["коло", "кола", "кіл"];
+    expect([1, 2, 5, 11, 12, 21, 22, 25].map((n) => pluralize(n, forms))).toEqual([
+      "1 коло",
+      "2 кола",
+      "5 кіл",
+      "11 кіл",
+      "12 кіл",
+      "21 коло",
+      "22 кола",
+      "25 кіл",
+    ]);
   });
 });
 

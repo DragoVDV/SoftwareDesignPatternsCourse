@@ -4,32 +4,32 @@ import type { Profile, ProfileInput } from "../../api/types";
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { useSaveProfile } from "../../queries/fitness";
 import { GENDERS, GOALS, LEVELS, optionsOf } from "../../utils/labels";
+import { toInput } from "./profileInput";
 
-const EMPTY: ProfileInput = {
-  gender: "FEMALE",
-  birth_date: "",
-  height_cm: 170,
-  weight_kg: 65,
-  goal: "LOSE_WEIGHT",
-  level: "BEGINNER",
-};
-
-function toInput(profile: Profile | null): ProfileInput {
-  if (!profile) return EMPTY;
-  const { gender, birth_date, height_cm, weight_kg, goal, level } = profile;
-  return { gender, birth_date, height_cm, weight_kg, goal, level };
+interface Props {
+  profile: Profile | null;
+  /** Kept by the parent: the form is re-created after saving, which would lose its own state. */
+  saved: boolean;
+  onSavedChange: (saved: boolean) => void;
 }
 
-export function ProfileForm({ profile }: { profile: Profile | null }) {
+export function ProfileForm({ profile, saved, onSavedChange }: Props) {
   const [form, setForm] = useState<ProfileInput>(() => toInput(profile));
   const save = useSaveProfile();
 
-  const set = <K extends keyof ProfileInput>(key: K, value: ProfileInput[K]) =>
+  const set = <K extends keyof ProfileInput>(key: K, value: ProfileInput[K]) => {
+    onSavedChange(false);
     setForm((current) => ({ ...current, [key]: value }));
+  };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    save.mutate(form);
+    // mutateAsync, not mutate(..., { onSuccess }): saving re-creates this form, and per-call
+    // callbacks of an unmounted observer never run. The error is shown through save.isError.
+    save.mutateAsync(form).then(
+      () => onSavedChange(true),
+      () => undefined,
+    );
   };
 
   return (
@@ -108,7 +108,11 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
       </label>
       <div className="form-grid__full stack">
         {save.isError && <ErrorMessage error={save.error} />}
-        {save.isSuccess && <p className="alert alert--success">Профіль збережено.</p>}
+        {saved && (
+          <p className="alert alert--success" role="status">
+            Профіль збережено.
+          </p>
+        )}
         <button type="submit" className="btn btn--primary" disabled={save.isPending}>
           {save.isPending ? "Збереження…" : "Зберегти"}
         </button>
