@@ -19,10 +19,18 @@ export function AdminRoute() {
   return <Outlet />;
 }
 
-/** Keeps logged-in users away from login and register pages. */
+/**
+ * Keeps logged-in users away from login and register pages. It also does the redirect after a
+ * successful login (back to the page that asked for it) or registration (to fill in the profile).
+ */
 export function GuestRoute() {
   const { user, isLoading } = useAuth();
+  const location = useLocation();
   if (isLoading) return <Loader />;
-  if (user) return <Navigate to="/" replace />;
+  if (user) {
+    const from = (location.state as { from?: string } | null)?.from;
+    const target = location.pathname === "/register" ? "/profile" : (from ?? "/");
+    return <Navigate to={target} replace />;
+  }
   return <Outlet />;
 }

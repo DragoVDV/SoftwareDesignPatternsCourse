@@ -1,21 +1,28 @@
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
 import { errorText } from "../../utils/errors";
 
 const MIN_PASSWORD_LENGTH = 8;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(form: { display_name: string; email: string; password: string }): string | null {
+  if (!form.display_name.trim()) return "Вкажіть ім'я";
+  if (!EMAIL_PATTERN.test(form.email.trim())) return "Вкажіть коректну адресу email";
+  if (form.password.length < MIN_PASSWORD_LENGTH) {
+    return `Пароль має містити щонайменше ${MIN_PASSWORD_LENGTH} символів`;
+  }
+  return null;
+}
 
 export function RegisterPage() {
   const { register } = useAuth();
-  const navigate = useNavigate();
   const [form, setForm] = useState({ display_name: "", email: "", password: "" });
   const [validationError, setValidationError] = useState<string | null>(null);
-  const mutation = useMutation({
-    mutationFn: register,
-    onSuccess: () => navigate("/profile", { replace: true }),
-  });
+  // GuestRoute sends the new user to /profile once they are logged in.
+  const mutation = useMutation({ mutationFn: register });
   const error = validationError ?? (mutation.isError ? errorText(mutation.error) : null);
   const submitting = mutation.isPending;
 
@@ -24,12 +31,10 @@ export function RegisterPage() {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (form.password.length < MIN_PASSWORD_LENGTH) {
-      setValidationError(`Пароль має містити щонайменше ${MIN_PASSWORD_LENGTH} символів`);
-      return;
-    }
-    setValidationError(null);
-    mutation.mutate(form);
+    const problem = validate(form);
+    setValidationError(problem);
+    if (problem) return;
+    mutation.mutate({ ...form, display_name: form.display_name.trim(), email: form.email.trim() });
   };
 
   return (
