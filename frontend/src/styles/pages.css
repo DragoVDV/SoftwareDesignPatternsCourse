@@ -83,6 +83,8 @@
 
 .segmented {
   display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   overflow: hidden;

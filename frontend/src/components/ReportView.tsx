@@ -12,13 +12,16 @@ import {
 
 import type { Cell, Report } from "../api/types";
 import { formatDate, formatNumber } from "../utils/format";
+import { WORKOUT_TYPES } from "../utils/labels";
 
 const COLORS = ["#2563eb", "#16a34a", "#d97706", "#9333ea", "#dc2626"];
 const CHART_HEIGHT = 300;
+const MAX_BAR_WIDTH = 56;
 
 function formatCell(value: Cell): string {
   if (value === null) return "—";
   if (typeof value === "number") return formatNumber(value);
+  if (value in WORKOUT_TYPES) return WORKOUT_TYPES[value as keyof typeof WORKOUT_TYPES];
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value) : value;
 }
 
@@ -49,6 +52,7 @@ export function ReportView({ report }: { report: Report }) {
                   yAxisId="left"
                   dataKey={series.key}
                   name={series.title}
+                  maxBarSize={MAX_BAR_WIDTH}
                   fill={COLORS[index % COLORS.length]}
                 />
               ) : (
