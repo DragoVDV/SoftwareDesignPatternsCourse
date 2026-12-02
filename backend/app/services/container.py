@@ -38,6 +38,7 @@ from app.services.profile_service import ProfileService
 from app.services.social_stores import RepositoryAchievementStore, RepositoryChallengeStore
 from app.services.program_service import ProgramService
 from app.services.reminder_service import ReminderService
+from app.services.report_service import ReportService, RepositoryReportSource
 from app.services.stats_service import StatsService
 from app.services.user_admin_service import UserAdminService
 from app.services.workout_session_facade import WorkoutSessionFacade
@@ -172,3 +173,7 @@ class ServiceContainer:
     @cached_property
     def inbox(self) -> InboxService:
         return InboxService(self.notifications)
+
+    @cached_property
+    def reports(self) -> ReportService:
+        return ReportService(RepositoryReportSource(self.logs, self.weights))
