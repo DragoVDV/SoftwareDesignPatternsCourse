@@ -1,0 +1,372 @@
+@startuml class_diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  ArrowColor #444444
+}
+hide empty members
+
+title Фітнес-додаток — діаграма класів (кольорами позначено GoF-патерни)
+
+' ============ Кольори патернів ============
+!define COMPOSITE #C8E6C9
+!define STRATEGY  #FFF59D
+!define FACTORY   #FFCC80
+!define BUILDER   #B3E5FC
+!define OBSERVER  #F8BBD0
+!define ADAPTER   #D1C4E9
+!define TEMPLATE  #B2DFDB
+!define FACADE    #CFD8DC
+
+' ============ Користувач ============
+package "Користувач" {
+  enum Role {
+    USER
+    ADMIN
+  }
+  enum Gender {
+    MALE
+    FEMALE
+  }
+  enum FitnessGoal {
+    LOSE_WEIGHT
+    BUILD_MUSCLE
+    ENDURANCE
+    FLEXIBILITY
+  }
+  enum FitnessLevel {
+    BEGINNER
+    INTERMEDIATE
+    ADVANCED
+  }
+
+  class User {
+    - id : Long
+    - email : String
+    - passwordHash : String
+    - role : Role
+    - profile : UserProfile
+  }
+  class UserProfile {
+    - gender : Gender
+    - birthDate : LocalDate
+    - heightCm : int
+    - weightKg : double
+    - goal : FitnessGoal
+    - level : FitnessLevel
+    + getAge() : int
+    + getBmi() : double
+  }
+  class WeightEntry {
+    - date : LocalDate
+    - weightKg : double
+  }
+}
+
+User "1" *-- "1" UserProfile
+User "1" o-- "*" WeightEntry
+User --> Role
+UserProfile --> Gender
+UserProfile --> FitnessGoal
+UserProfile --> FitnessLevel
+
+' ============ Тренування: Composite + Strategy ============
+package "Бібліотека тренувань" {
+  abstract class WorkoutComponent <<Composite: Component>> COMPOSITE {
+    # name : String
+    + {abstract} getDurationMin() : int
+    + {abstract} calculateCalories(p : UserProfile) : double
+    + add(c : WorkoutComponent)
+    + remove(c : WorkoutComponent)
+  }
+  class ExerciseItem <<Composite: Leaf>> COMPOSITE {
+    - exercise : Exercise
+    - sets : int
+    - reps : int
+    - durationMin : int
+    + getDurationMin() : int
+    + calculateCalories(p) : double
+  }
+  class Workout <<Composite: Composite>> COMPOSITE {
+    - id : Long
+    - type : WorkoutType
+    - difficulty : FitnessLevel
+    - children : List<WorkoutComponent>
+    - calorieStrategy : CalorieCalculationStrategy
+    + getDurationMin() : int
+    + calculateCalories(p) : double
+  }
+  class CircuitBlock <<Composite: Composite>> COMPOSITE {
+    - rounds : int
+    - children : List<WorkoutComponent>
+  }
+  class Exercise {
+    - id : Long
+    - name : String
+    - muscleGroup : String
+    - metValue : double
+    - description : String
+  }
+  enum WorkoutType {
+    CARDIO
+    STRENGTH
+    YOGA
+  }
+
+  interface CalorieCalculationStrategy <<Strategy>> STRATEGY {
+    + calculate(item : ExerciseItem, p : UserProfile) : double
+  }
+  class CardioCalorieStrategy <<ConcreteStrategy>> STRATEGY
+  class StrengthCalorieStrategy <<ConcreteStrategy>> STRATEGY
+  class YogaCalorieStrategy <<ConcreteStrategy>> STRATEGY
+}
+
+WorkoutComponent <|-- ExerciseItem
+WorkoutComponent <|-- Workout
+WorkoutComponent <|-- CircuitBlock
+Workout o-- "1..*" WorkoutComponent : children
+CircuitBlock o-- "1..*" WorkoutComponent : children
+ExerciseItem --> "1" Exercise
+Workout --> WorkoutType
+Workout --> CalorieCalculationStrategy : uses
+CalorieCalculationStrategy <|.. CardioCalorieStrategy
+CalorieCalculationStrategy <|.. StrengthCalorieStrategy
+CalorieCalculationStrategy <|.. YogaCalorieStrategy
+
+' ============ Abstract Factory ============
+package "Створення тренувань" {
+  interface WorkoutTypeFactory <<Abstract Factory>> FACTORY {
+    + createWorkout(name : String, level : FitnessLevel) : Workout
+    + createCalorieStrategy() : CalorieCalculationStrategy
+  }
+  class CardioWorkoutFactory <<ConcreteFactory>> FACTORY
+  class StrengthWorkoutFactory <<ConcreteFactory>> FACTORY
+  class YogaWorkoutFactory <<ConcreteFactory>> FACTORY
+  class WorkoutFactoryProvider FACTORY {
+    - factories : Map<WorkoutType, WorkoutTypeFactory>
+    + getFactory(type : WorkoutType) : WorkoutTypeFactory
+  }
+}
+
+WorkoutTypeFactory <|.. CardioWorkoutFactory
+WorkoutTypeFactory <|.. StrengthWorkoutFactory
+WorkoutTypeFactory <|.. YogaWorkoutFactory
+WorkoutFactoryProvider o-- "3" WorkoutTypeFactory
+WorkoutTypeFactory ..> Workout : <<create>>
+CardioWorkoutFactory ..> CardioCalorieStrategy : <<create>>
+StrengthWorkoutFactory ..> StrengthCalorieStrategy : <<create>>
+YogaWorkoutFactory ..> YogaCalorieStrategy : <<create>>
+
+' ============ Builder ============
+package "Програми тренувань" {
+  class TrainingProgram <<Product>> BUILDER {
+    - id : Long
+    - name : String
+    - owner : User
+    - goal : FitnessGoal
+    - weeks : int
+    - days : List<ProgramDay>
+  }
+  class ProgramDay {
+    - weekNumber : int
+    - dayOfWeek : DayOfWeek
+    - workout : Workout
+  }
+  class TrainingProgramBuilder <<Builder>> BUILDER {
+    + name(n : String) : TrainingProgramBuilder
+    + forUser(u : User) : TrainingProgramBuilder
+    + goal(g : FitnessGoal) : TrainingProgramBuilder
+    + durationWeeks(w : int) : TrainingProgramBuilder
+    + addWorkout(week, day, w : Workout) : TrainingProgramBuilder
+    + build() : TrainingProgram
+  }
+  class ProgramGenerator <<Director>> BUILDER {
+    + generate(u : User) : TrainingProgram
+  }
+}
+
+TrainingProgram "1" *-- "*" ProgramDay
+ProgramDay --> "1" Workout
+TrainingProgram --> User : owner
+TrainingProgramBuilder ..> TrainingProgram : <<create>>
+ProgramGenerator --> TrainingProgramBuilder : uses
+ProgramGenerator --> WorkoutFactoryProvider : uses
+
+' ============ Facade + Observer ============
+package "Виконання тренувань і соціальні функції" {
+  class WorkoutSessionFacade <<Facade>> FACADE {
+    + completeWorkout(userId, workoutId, actual : SessionData) : WorkoutLog
+  }
+  class WorkoutLog {
+    - id : Long
+    - user : User
+    - workout : Workout
+    - completedAt : LocalDateTime
+    - durationMin : int
+    - caloriesBurned : double
+  }
+  class WorkoutCompletedEvent {
+    - user : User
+    - log : WorkoutLog
+  }
+  class WorkoutEventPublisher <<Subject>> OBSERVER {
+    - listeners : List<WorkoutEventListener>
+    + subscribe(l : WorkoutEventListener)
+    + unsubscribe(l : WorkoutEventListener)
+    + publish(e : WorkoutCompletedEvent)
+  }
+  interface WorkoutEventListener <<Observer>> OBSERVER {
+    + onWorkoutCompleted(e : WorkoutCompletedEvent)
+  }
+  class StatisticsService <<ConcreteObserver>> OBSERVER {
+    + getUserStats(u : User, period) : UserStats
+  }
+  class AchievementService <<ConcreteObserver>> OBSERVER {
+    + checkAndAward(u : User)
+  }
+  class ChallengeProgressService <<ConcreteObserver>> OBSERVER {
+    + updateProgress(u : User, log : WorkoutLog)
+  }
+  class LeaderboardService <<ConcreteObserver>> OBSERVER {
+    - rankingStrategy : RankingStrategy
+    + getLeaderboard(period) : List<RankEntry>
+  }
+
+  class Achievement {
+    - code : String
+    - title : String
+    - conditionType : String
+    - threshold : double
+  }
+  class UserAchievement {
+    - user : User
+    - achievement : Achievement
+    - earnedAt : LocalDateTime
+  }
+  class Challenge {
+    - id : Long
+    - title : String
+    - metric : String
+    - targetValue : double
+    - startDate : LocalDate
+    - endDate : LocalDate
+  }
+  class ChallengeParticipation {
+    - user : User
+    - challenge : Challenge
+    - progress : double
+  }
+
+  interface RankingStrategy <<Strategy>> STRATEGY {
+    + score(s : UserStats) : double
+  }
+  class CaloriesRanking <<ConcreteStrategy>> STRATEGY
+  class WorkoutCountRanking <<ConcreteStrategy>> STRATEGY
+  class StreakRanking <<ConcreteStrategy>> STRATEGY
+}
+
+WorkoutSessionFacade ..> WorkoutLog : <<create>>
+WorkoutSessionFacade --> WorkoutEventPublisher : publish()
+WorkoutSessionFacade ..> Workout : calculateCalories()
+WorkoutLog --> User
+WorkoutLog --> Workout
+WorkoutEventPublisher o-- "*" WorkoutEventListener
+WorkoutEventPublisher ..> WorkoutCompletedEvent
+WorkoutEventListener <|.. StatisticsService
+WorkoutEventListener <|.. AchievementService
+WorkoutEventListener <|.. ChallengeProgressService
+WorkoutEventListener <|.. LeaderboardService
+AchievementService ..> UserAchievement : <<create>>
+UserAchievement --> Achievement
+ChallengeProgressService ..> ChallengeParticipation
+ChallengeParticipation --> Challenge
+LeaderboardService --> RankingStrategy
+RankingStrategy <|.. CaloriesRanking
+RankingStrategy <|.. WorkoutCountRanking
+RankingStrategy <|.. StreakRanking
+
+' ============ Adapter (сповіщення) ============
+package "Сповіщення" {
+  class Reminder {
+    - user : User
+    - dayOfWeek : DayOfWeek
+    - time : LocalTime
+    - channelType : ChannelType
+  }
+  class ReminderScheduler {
+    + sendDueReminders()
+  }
+  class NotificationService {
+    - channels : Map<ChannelType, NotificationChannel>
+    + notify(u : User, msg : String, type : ChannelType)
+  }
+  interface NotificationChannel <<Target>> ADAPTER {
+    + send(u : User, msg : String)
+  }
+  class EmailChannelAdapter <<Adapter>> ADAPTER
+  class PushChannelAdapter <<Adapter>> ADAPTER
+  class SmtpMailClient <<Adaptee>> ADAPTER {
+    + sendMail(to, subject, html)
+  }
+  class FirebaseMessagingClient <<Adaptee>> ADAPTER {
+    + sendToToken(token, payload)
+  }
+}
+
+ReminderScheduler --> Reminder
+ReminderScheduler --> NotificationService
+AchievementService --> NotificationService
+NotificationService o-- "*" NotificationChannel
+NotificationChannel <|.. EmailChannelAdapter
+NotificationChannel <|.. PushChannelAdapter
+EmailChannelAdapter --> SmtpMailClient
+PushChannelAdapter --> FirebaseMessagingClient
+
+' ============ Template Method (звіти) ============
+package "Звіти" {
+  abstract class ReportGenerator <<Template Method>> TEMPLATE {
+    + generate(params : ReportParams) : Report <<final>>
+    # {abstract} collectData(params) : List<Object>
+    # {abstract} aggregate(data) : Map<String, Object>
+    # format(agg) : Report
+  }
+  class UserProgressReport <<ConcreteClass>> TEMPLATE
+  class PopularWorkoutsReport <<ConcreteClass>> TEMPLATE
+  class AverageActivityReport <<ConcreteClass>> TEMPLATE
+  class Report {
+    - title : String
+    - period : DateRange
+    - rows : List<Map>
+    - chartData : List<Point>
+  }
+}
+
+ReportGenerator <|-- UserProgressReport
+ReportGenerator <|-- PopularWorkoutsReport
+ReportGenerator <|-- AverageActivityReport
+ReportGenerator ..> Report : <<create>>
+UserProgressReport ..> WeightEntry
+UserProgressReport ..> WorkoutLog
+PopularWorkoutsReport ..> WorkoutLog
+AverageActivityReport ..> WorkoutLog
+
+' ============ Легенда ============
+legend right
+  <b>GoF-патерни</b>
+  |<back:#C8E6C9>   </back>| Composite — структура тренування |
+  |<back:#FFF59D>   </back>| Strategy — калорії, рейтинги |
+  |<back:#FFCC80>   </back>| Abstract Factory — типи тренувань |
+  |<back:#B3E5FC>   </back>| Builder — програма тренувань |
+  |<back:#F8BBD0>   </back>| Observer — події після тренування |
+  |<back:#D1C4E9>   </back>| Adapter — канали сповіщень |
+  |<back:#B2DFDB>   </back>| Template Method — звіти |
+  |<back:#CFD8DC>   </back>| Facade — завершення тренування |
+endlegend
+@enduml

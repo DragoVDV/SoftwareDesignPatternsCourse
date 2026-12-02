@@ -1,0 +1,76 @@
+@startuml use_case
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #F5F8FF
+  BorderColor #4A6FA5
+}
+skinparam actor {
+  BorderColor #333333
+}
+
+title Фітнес-додаток — діаграма варіантів використання
+
+actor "Гість" as Guest
+actor "Користувач" as User
+actor "Адміністратор" as Admin
+actor "Планувальник\n(система)" as Scheduler
+
+User -|> Guest
+
+rectangle "Фітнес-додаток" {
+  usecase "Зареєструватися" as UC_Register
+  usecase "Увійти в систему" as UC_Login
+  usecase "Переглянути бібліотеку\nтренувань" as UC_Library
+  usecase "Фільтрувати тренування\nза типом / рівнем" as UC_Filter
+
+  usecase "Заповнити / редагувати\nпрофіль (стать, вік,\nвага, зріст)" as UC_Profile
+  usecase "Сформувати індивідуальну\nпрограму тренувань" as UC_Program
+  usecase "Згенерувати програму\nавтоматично (за ціллю)" as UC_AutoProgram
+  usecase "Виконати тренування\n(зафіксувати результат)" as UC_Log
+  usecase "Розрахувати спалені\nкалорії" as UC_Calories
+  usecase "Записати зміну ваги" as UC_Weight
+  usecase "Переглянути статистику\nта графік прогресу" as UC_Progress
+  usecase "Налаштувати нагадування" as UC_ReminderSettings
+  usecase "Отримати досягнення" as UC_Achievement
+  usecase "Переглянути рейтинг" as UC_Leaderboard
+  usecase "Приєднатися до челенджу" as UC_Challenge
+
+  usecase "Керувати бібліотекою\nтренувань і вправ" as UC_ManageLibrary
+  usecase "Керувати челенджами\nі досягненнями" as UC_ManageChallenges
+  usecase "Керувати користувачами" as UC_ManageUsers
+  usecase "Звіт: найпопулярніші\nтренування" as UC_RepPopular
+  usecase "Звіт: середня активність\nкористувачів за період" as UC_RepActivity
+
+  usecase "Надіслати нагадування\nпро тренування" as UC_SendReminder
+}
+
+Guest --> UC_Register
+Guest --> UC_Login
+Guest --> UC_Library
+UC_Library <.. UC_Filter : <<extend>>
+
+User --> UC_Profile
+User --> UC_Program
+User --> UC_Log
+User --> UC_Weight
+User --> UC_Progress
+User --> UC_ReminderSettings
+User --> UC_Leaderboard
+User --> UC_Challenge
+
+UC_Program <.. UC_AutoProgram : <<extend>>
+UC_Log ..> UC_Calories : <<include>>
+UC_Log <.. UC_Achievement : <<extend>>
+
+Admin --> UC_ManageLibrary
+Admin --> UC_ManageChallenges
+Admin --> UC_ManageUsers
+Admin --> UC_RepPopular
+Admin --> UC_RepActivity
+Admin --> UC_Login
+
+Scheduler --> UC_SendReminder
+@enduml
