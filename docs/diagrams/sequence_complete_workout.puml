@@ -1,0 +1,47 @@
+@startuml sequence_complete_workout
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+autonumber
+
+title Сценарій «Завершити тренування» — взаємодія патернів
+
+actor Користувач as U
+participant "React\nWorkoutPage" as FE
+participant "POST /api/sessions\n(router)" as R
+participant "WorkoutSessionFacade\n<<Facade>>" as F #CFD8DC
+participant "WorkoutAssembler\n<<Pure Fabrication>>" as A #EEEEEE
+participant "WorkoutTypeFactory\n<<Abstract Factory>>" as WF #FFCC80
+participant "Workout\n<<Composite>>" as W #C8E6C9
+participant "CalorieStrategy\n<<Strategy>>" as S #FFF59D
+participant "WorkoutLogRepository" as Repo
+participant "WorkoutEventPublisher\n<<Observer: Subject>>" as P #F8BBD0
+participant "AchievementListener /\nChallengeListener /\nStatisticsListener" as L #F8BBD0
+participant "NotificationService →\nInAppChannel / EmailChannelAdapter\n<<Adapter>>" as N #D1C4E9
+
+U -> FE : «Завершити тренування»
+FE -> R : {workout_id, duration_min}
+R -> F : complete_workout(user, workout_id, ...)
+F -> A : assemble(record)
+A -> WF : get_factory(type)
+WF --> A : CardioWorkoutFactory
+A -> WF : create_workout(), create_exercise_item()
+WF --> A : Workout + ExerciseItem (зі стратегією)
+A --> F : дерево Workout
+F -> W : calculate_calories(profile)
+loop рекурсивно по блоках і вправах
+  W -> S : calculate(item, profile)
+  S --> W : ккал
+end
+W --> F : сума ккал
+F -> Repo : add(WorkoutLog)
+F -> P : publish(WorkoutCompletedEvent)
+P -> L : on_workout_completed(event)
+L -> N : notify(user, «Нове досягнення!»)
+N --> L
+P --> F : помилки слухачів (ізольовані)
+F --> R : WorkoutLog
+R --> FE : 201 SessionOut
+FE -> FE : invalidate(stats, achievements,\nleaderboard, challenges, notifications)
+FE --> U : «Тренування завершено!»
+@enduml
