@@ -79,13 +79,13 @@ npm run dev                          # http://localhost:5173, /api проксу�
 ```bash
 # backend
 cd backend
-python -m pytest                     # 215 тестів, покриття ≥ 80 % (фактично 99 %, domain — 100 %)
+python -m pytest                     # 216 тестів, покриття ≥ 80 % (фактично 99 %, domain — 100 %)
 black --check .
 python -m mypy app
 
 # frontend
 cd frontend
-npm test                             # 44 тести (Vitest + Testing Library)
+npm test                             # 51 тест (Vitest + Testing Library)
 npm run lint && npm run typecheck && npm run format:check
 npm run build
 

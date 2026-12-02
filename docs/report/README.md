@@ -182,7 +182,7 @@ self._publisher.publish(WorkoutCompletedEvent(...))
 
 ## 6. Результати перевірок
 
-- [backend_tests.txt](backend_tests.txt): 215 тестів pytest, загальне покриття 99,4 %, доменного шару — 100 % (вимоги: ≥ 80 % і ≥ 90 %).
-- [frontend_tests.txt](frontend_tests.txt): 44 тести Vitest.
+- [backend_tests.txt](backend_tests.txt): 216 тестів pytest, загальне покриття 99,4 %, доменного шару — 100 % (вимоги: ≥ 80 % і ≥ 90 %).
+- [frontend_tests.txt](frontend_tests.txt): 51 тест Vitest.
 - [database.txt](database.txt): таблиці PostgreSQL після міграцій і seed-дані.
 - `black --check`, `mypy --strict`, `eslint`, `prettier --check`, `tsc` проходять без помилок; їх запускає pre-commit на кожен коміт.
