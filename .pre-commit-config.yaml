@@ -19,3 +19,9 @@ repos:
         language: system
         files: \.(py|ts|tsx)$
         exclude: ^backend/alembic/versions/
+      - id: frontend-checks
+        name: frontend lint, typecheck and format
+        entry: bash -c 'cd frontend && npm run -s lint && npm run -s typecheck && npm run -s format:check'
+        language: system
+        files: ^frontend/
+        pass_filenames: false
