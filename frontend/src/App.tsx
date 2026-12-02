@@ -3,6 +3,13 @@ import { Route, Routes } from "react-router-dom";
 import { AdminRoute, GuestRoute, ProtectedRoute } from "./auth/guards";
 import { Layout } from "./components/Layout";
 import { NotificationBell } from "./components/NotificationBell";
+import { AchievementsAdminPage } from "./pages/admin/AchievementsAdminPage";
+import { ChallengesAdminPage } from "./pages/admin/ChallengesAdminPage";
+import { ExercisesAdminPage } from "./pages/admin/ExercisesAdminPage";
+import { ReportsAdminPage } from "./pages/admin/ReportsAdminPage";
+import { UsersAdminPage } from "./pages/admin/UsersAdminPage";
+import { WorkoutEditorPage } from "./pages/admin/WorkoutEditorPage";
+import { WorkoutsAdminPage } from "./pages/admin/WorkoutsAdminPage";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { RegisterPage } from "./pages/auth/RegisterPage";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -40,6 +47,13 @@ export function App() {
           <Route path="reminders" element={<RemindersPage />} />
           <Route path="forbidden" element={<ForbiddenPage />} />
           <Route path="admin" element={<AdminRoute />}>
+            <Route path="exercises" element={<ExercisesAdminPage />} />
+            <Route path="workouts" element={<WorkoutsAdminPage />} />
+            <Route path="workouts/:id" element={<WorkoutEditorPage />} />
+            <Route path="achievements" element={<AchievementsAdminPage />} />
+            <Route path="challenges" element={<ChallengesAdminPage />} />
+            <Route path="users" element={<UsersAdminPage />} />
+            <Route path="reports" element={<ReportsAdminPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
