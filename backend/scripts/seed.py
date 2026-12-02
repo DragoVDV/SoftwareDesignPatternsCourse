@@ -10,11 +10,13 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import SessionLocal
+from app.core.time import utc_now
 from app.domain.enums import Role
 from app.schemas.auth import RegisterRequest
 from app.schemas.library import ExerciseIn, WorkoutIn
 from app.services.container import ServiceContainer
 from scripts.seed_library import EXERCISES, WORKOUTS
+from scripts.seed_social import ACHIEVEMENTS, challenges
 
 logger = logging.getLogger("seed")
 
@@ -63,11 +65,22 @@ def seed_workouts(services: ServiceContainer) -> None:
         services.library_admin.create_workout(data, author=None)
 
 
+def seed_social(services: ServiceContainer) -> None:
+    for achievement in ACHIEVEMENTS:
+        if services.achievement_repo.get_by_code(achievement.code) is None:
+            services.achievements.create(achievement)
+    existing_titles = {challenge.title for challenge in services.challenges.list_all()}
+    for challenge in challenges(utc_now().date()):
+        if challenge.title not in existing_titles:
+            services.challenges.create(challenge)
+
+
 def seed(session: Session, settings: Settings) -> None:
     services = ServiceContainer(session, settings)
     seed_admin(services, settings)
     seed_exercises(services)
     seed_workouts(services)
+    seed_social(services)
 
 
 def main() -> None:

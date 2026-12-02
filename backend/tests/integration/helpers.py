@@ -58,3 +58,14 @@ def fill_profile(client: TestClient, user: ApiUser, **overrides: Any) -> dict[st
     assert response.status_code == 200, response.text
     result: dict[str, Any] = response.json()
     return result
+
+
+def complete_workout(
+    client: TestClient, user: ApiUser, workout_id: int, **extra: Any
+) -> dict[str, Any]:
+    response = client.post(
+        "/api/sessions", json={"workout_id": workout_id, **extra}, headers=user.headers
+    )
+    assert response.status_code == 201, response.text
+    result: dict[str, Any] = response.json()
+    return result

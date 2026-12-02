@@ -2,12 +2,16 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime
+from typing import Any
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import selectinload
 
-from app.models import WorkoutLog
+from app.models import User, WorkoutLog
 from app.repositories.base import Repository
+
+# Select is generic over its row type; any row shape can be filtered by date.
+SelectAny = Select[Any]
 
 
 @dataclass(frozen=True)
@@ -18,7 +22,7 @@ class LogAggregate:
     exercises: int
 
 
-def _within(query: Select, start: datetime | None, end: datetime | None) -> Select:  # type: ignore[type-arg]
+def _within(query: SelectAny, start: datetime | None, end: datetime | None) -> SelectAny:
     if start is not None:
         query = query.where(WorkoutLog.completed_at >= start)
     if end is not None:
@@ -61,6 +65,30 @@ class WorkoutLogRepository(Repository):
     ) -> set[date]:
         query = select(WorkoutLog.completed_at).where(WorkoutLog.user_id == user_id)
         return {completed.date() for completed in self._session.scalars(_within(query, start, end))}
+
+    def activity_by_user(
+        self, start: datetime | None, end: datetime | None
+    ) -> list[tuple[int, str, int, float]]:
+        """(user_id, display_name, workouts, calories) for every user active in the window."""
+        query = (
+            select(
+                User.id,
+                User.display_name,
+                func.count(WorkoutLog.id),
+                func.coalesce(func.sum(WorkoutLog.calories_burned), 0.0),
+            )
+            .join(WorkoutLog, WorkoutLog.user_id == User.id)
+            .group_by(User.id, User.display_name)
+        )
+        rows = self._session.execute(_within(query, start, end)).all()
+        return [(row[0], row[1], int(row[2]), float(row[3])) for row in rows]
+
+    def days_by_user(self, start: datetime | None, end: datetime | None) -> dict[int, set[date]]:
+        query = _within(select(WorkoutLog.user_id, WorkoutLog.completed_at), start, end)
+        days: dict[int, set[date]] = {}
+        for user_id, completed_at in self._session.execute(query):
+            days.setdefault(user_id, set()).add(completed_at.date())
+        return days
 
     def list_between(self, start: datetime, end: datetime) -> list[WorkoutLog]:
         query = _within(select(WorkoutLog), start, end).order_by(WorkoutLog.completed_at)
