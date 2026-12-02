@@ -24,12 +24,19 @@ services:
       SCHEDULER_ENABLED: "true"
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@fitapp.dev}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
 
 volumes:
   db_data:
