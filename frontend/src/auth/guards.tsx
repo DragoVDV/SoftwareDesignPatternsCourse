@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { Loader } from "../components/Loader";
+import { ThemeToggle } from "../theme/ThemeToggle";
 import { useAuth } from "./useAuth";
 
 /** Lets only authenticated users through; others go to the login page. */
@@ -32,5 +33,12 @@ export function GuestRoute() {
     const target = location.pathname === "/register" ? "/profile" : (from ?? "/");
     return <Navigate to={target} replace />;
   }
-  return <Outlet />;
+  return (
+    <>
+      <div className="corner-actions">
+        <ThemeToggle />
+      </div>
+      <Outlet />
+    </>
+  );
 }

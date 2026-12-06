@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useMarkRead, useNotifications } from "../queries/social";
 import { formatDateTime } from "../utils/format";
+import { Icon } from "./Icon";
 import { QueryState } from "./QueryState";
 
 export function NotificationBell() {
@@ -24,12 +25,12 @@ export function NotificationBell() {
     <div className="bell" ref={ref}>
       <button
         type="button"
-        className="bell__button"
+        className="icon-button"
         aria-label={`Сповіщення, непрочитаних: ${unread}`}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        🔔
+        <Icon name="bell" />
         {unread > 0 && <span className="bell__count">{unread}</span>}
       </button>
       {open && (

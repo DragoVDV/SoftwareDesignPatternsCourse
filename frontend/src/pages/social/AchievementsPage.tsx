@@ -1,6 +1,6 @@
 import type { MyAchievement } from "../../api/social";
 import { QueryState } from "../../components/QueryState";
-import { PageHeader, ProgressBar } from "../../components/widgets";
+import { IconChip, PageHeader, ProgressBar } from "../../components/widgets";
 import { useAchievements } from "../../queries/social";
 import { formatDate } from "../../utils/format";
 import { METRICS } from "../../utils/labels";
@@ -8,9 +8,11 @@ import { METRICS } from "../../utils/labels";
 function AchievementCard({ item }: { item: MyAchievement }) {
   return (
     <article className={`card achievement${item.earned ? "" : " achievement--locked"}`}>
-      <span className="achievement__icon" aria-hidden="true">
-        {item.earned ? "🏆" : "🔒"}
-      </span>
+      {item.earned ? (
+        <IconChip icon="trophy" tone="yellow" />
+      ) : (
+        <IconChip icon="lock" tone="muted" />
+      )}
       <h3>{item.title}</h3>
       <p className="muted">{item.description}</p>
       {item.earned && item.earned_at ? (

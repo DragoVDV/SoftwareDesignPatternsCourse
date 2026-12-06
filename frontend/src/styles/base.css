@@ -1,19 +1,42 @@
 :root {
-  --color-bg: #f4f6fb;
+  /* Light theme (default). Every colour in the app comes from these tokens. */
+  --color-bg: #f6f7fb;
   --color-surface: #ffffff;
-  --color-text: #1f2937;
+  --color-surface-2: #f3f4f8;
+  --color-text: #111827;
   --color-muted: #6b7280;
-  --color-border: #e5e7eb;
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-success: #16a34a;
+  --color-border: #e6e8ef;
+  --color-primary: #4f46e5;
+  --color-primary-dark: #4338ca;
+  --color-primary-soft: #eef2ff;
+  --color-on-primary: #ffffff;
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-success-border: #bbf7d0;
   --color-danger: #dc2626;
-  --color-warning: #d97706;
-  --radius: 10px;
-  --shadow: 0 1px 3px rgb(0 0 0 / 8%);
-  --nav-width: 220px;
-  --header-height: 56px;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-on-danger: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-stripe: #e8ebf2;
+  --tone-indigo-bg: #eef2ff;
+  --tone-indigo-fg: #4338ca;
+  --tone-sky-bg: #e0f2fe;
+  --tone-sky-fg: #0369a1;
+  --tone-orange-bg: #ffedd5;
+  --tone-orange-fg: #c2410c;
+  --tone-yellow-bg: #fef9c3;
+  --tone-yellow-fg: #a16207;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(17 24 39 / 5%);
+  --nav-width: 232px;
+  --header-height: 64px;
+  color-scheme: light;
   font-family:
+    Inter,
     system-ui,
     -apple-system,
     "Segoe UI",
@@ -22,6 +45,40 @@
   color: var(--color-text);
   background: var(--color-bg);
   line-height: 1.5;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0b1120;
+  --color-surface: #111a2e;
+  --color-surface-2: #0f172a;
+  --color-text: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-border: #1e293b;
+  --color-primary: #2dd4bf;
+  --color-primary-dark: #5eead4;
+  --color-primary-soft: #13293a;
+  --color-on-primary: #042f2e;
+  --color-success: #4ade80;
+  --color-success-soft: #0f2a1d;
+  --color-success-border: #166534;
+  --color-danger: #f87171;
+  --color-danger-soft: #2a1215;
+  --color-danger-border: #7f1d1d;
+  --color-on-danger: #1f0a0a;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #2a1f0a;
+  --color-warning-border: #78350f;
+  --color-stripe: #1a2438;
+  --tone-indigo-bg: #1e1b4b;
+  --tone-indigo-fg: #c4b5fd;
+  --tone-sky-bg: #0c2a3d;
+  --tone-sky-fg: #7dd3fc;
+  --tone-orange-bg: #2f1a0c;
+  --tone-orange-fg: #fdba74;
+  --tone-yellow-bg: #2a230a;
+  --tone-yellow-fg: #fde047;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 *,
@@ -43,11 +100,13 @@ h3 {
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
 }
 
 h2 {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 a {

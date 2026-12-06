@@ -1,6 +1,19 @@
 import type { ReactNode } from "react";
 
 import { formatNumber, percent } from "../utils/format";
+import { Icon } from "./Icon";
+import type { IconName } from "./icons";
+
+export type Tone = "indigo" | "sky" | "orange" | "yellow" | "muted";
+
+/** A small rounded square with an icon, tinted by tone. */
+export function IconChip({ icon, tone = "indigo" }: { icon: IconName; tone?: Tone }) {
+  return (
+    <span className={`icon-chip icon-chip--${tone}`}>
+      <Icon name={icon} size={18} />
+    </span>
+  );
+}
 
 export function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
   const done = percent(value, max);
@@ -27,13 +40,18 @@ export function StatCard({
   label,
   value,
   hint,
+  icon,
+  tone,
 }: {
   label: string;
   value: ReactNode;
   hint?: string;
+  icon?: IconName;
+  tone?: Tone;
 }) {
   return (
     <div className="card stat">
+      {icon && <IconChip icon={icon} tone={tone} />}
       <span className="stat__label">{label}</span>
       <strong className="stat__value">{value}</strong>
       {hint && <span className="muted">{hint}</span>}
