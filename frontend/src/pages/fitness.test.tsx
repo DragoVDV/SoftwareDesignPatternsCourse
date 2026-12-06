@@ -31,7 +31,8 @@ describe("dashboard", () => {
 
     expect(await screen.findByText("640,5")).toBeInTheDocument();
     expect(screen.getByText("2 дн.")).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Кардіо-старт" })).toHaveAttribute(
+    expect(await screen.findByRole("heading", { name: "Кардіо-старт" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Почати тренування" })).toHaveAttribute(
       "href",
       "/workouts/7",
     );

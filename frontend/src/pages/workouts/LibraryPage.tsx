@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import type { WorkoutFilters } from "../../api/fitness";
 import type { FitnessLevel, WorkoutType } from "../../api/types";
+import { Icon } from "../../components/Icon";
 import { QueryState } from "../../components/QueryState";
 import { PageHeader } from "../../components/widgets";
 import { useWorkouts } from "../../queries/fitness";
@@ -65,9 +66,16 @@ export function LibraryPage() {
                 </div>
                 <h2>{workout.name}</h2>
                 <p className="muted">{workout.description}</p>
-                <p>
-                  ⏱ {formatNumber(workout.duration_min)} хв · 🔥 {formatNumber(workout.calories)}{" "}
-                  ккал · {workout.exercises_count} вправ
+                <p className="meta-line">
+                  <span>
+                    <Icon name="clock" size={16} /> {formatNumber(workout.duration_min)} хв
+                  </span>
+                  <span>
+                    <Icon name="flame" size={16} /> {formatNumber(workout.calories)} ккал
+                  </span>
+                  <span>
+                    <Icon name="list" size={16} /> {workout.exercises_count} вправ
+                  </span>
                 </p>
                 <Link className="btn btn--primary" to={`/workouts/${workout.id}`}>
                   Детальніше
