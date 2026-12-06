@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
 import { useAuth } from "../auth/useAuth";
+import { ThemeToggle } from "../theme/ThemeToggle";
+import { Icon } from "./Icon";
 import { ADMIN_NAV, USER_NAV, type NavItem } from "./navigation";
 
 function NavGroup({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
@@ -15,6 +17,7 @@ function NavGroup({ items, onNavigate }: { items: NavItem[]; onNavigate: () => v
           className={({ isActive }) => `nav__link${isActive ? " nav__link--active" : ""}`}
           onClick={onNavigate}
         >
+          <Icon name={item.icon} />
           {item.label}
         </NavLink>
       ))}
@@ -32,15 +35,21 @@ export function Layout({ headerExtra }: { headerExtra?: ReactNode }) {
       <header className="header">
         <button
           type="button"
-          className="header__burger"
+          className="icon-button header__burger"
           aria-label="Меню"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          ☰
+          <Icon name="menu" />
         </button>
-        <span className="header__brand">FitApp</span>
+        <span className="header__brand">
+          <span className="header__logo">
+            <Icon name="dumbbell" size={18} />
+          </span>
+          FitApp
+        </span>
         <div className="header__actions">
+          <ThemeToggle />
           {headerExtra}
           <span className="header__user">{user?.display_name}</span>
           <button type="button" className="btn btn--ghost" onClick={logout}>

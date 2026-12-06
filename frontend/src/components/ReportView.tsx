@@ -11,10 +11,10 @@ import {
 } from "recharts";
 
 import type { Cell, Report } from "../api/types";
+import { useChartPalette } from "../theme/useChartPalette";
 import { formatDate, formatNumber } from "../utils/format";
 import { WORKOUT_TYPES } from "../utils/labels";
 
-const COLORS = ["#2563eb", "#16a34a", "#d97706", "#9333ea", "#dc2626"];
 const CHART_HEIGHT = 300;
 const MAX_BAR_WIDTH = 56;
 
@@ -30,17 +30,31 @@ export function ReportView({ report }: { report: Report }) {
   const { chart } = report;
   const hasLines = chart.series.some((series) => series.kind === "line");
   const hasBars = chart.series.some((series) => series.kind === "bar");
+  const palette = useChartPalette();
+  const colorAt = (index: number) => palette.series[index % palette.series.length];
+  const axis = { stroke: palette.grid, tick: { fill: palette.axis } };
 
   return (
     <div className="report">
       <div className="card report__chart">
         <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
           <ComposedChart data={chart.points}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey={chart.x_key} tickFormatter={(value: Cell) => formatCell(value)} />
-            <YAxis yAxisId="left" />
-            {hasLines && hasBars && <YAxis yAxisId="right" orientation="right" />}
+            <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+            <XAxis
+              {...axis}
+              dataKey={chart.x_key}
+              tickFormatter={(value: Cell) => formatCell(value)}
+            />
+            <YAxis {...axis} yAxisId="left" />
+            {hasLines && hasBars && <YAxis {...axis} yAxisId="right" orientation="right" />}
             <Tooltip
+              contentStyle={{
+                background: palette.tooltip.background,
+                borderColor: palette.tooltip.border,
+                color: palette.tooltip.color,
+                borderRadius: 10,
+              }}
+              cursor={{ fill: palette.grid, opacity: 0.5 }}
               labelFormatter={(value: Cell) => formatCell(value)}
               formatter={(value: number) => formatNumber(value)}
             />
@@ -53,7 +67,8 @@ export function ReportView({ report }: { report: Report }) {
                   dataKey={series.key}
                   name={series.title}
                   maxBarSize={MAX_BAR_WIDTH}
-                  fill={COLORS[index % COLORS.length]}
+                  fill={colorAt(index)}
+                  radius={[6, 6, 0, 0]}
                 />
               ) : (
                 <Line
@@ -61,7 +76,8 @@ export function ReportView({ report }: { report: Report }) {
                   yAxisId={hasBars ? "right" : "left"}
                   dataKey={series.key}
                   name={series.title}
-                  stroke={COLORS[index % COLORS.length]}
+                  stroke={colorAt(index)}
+                  strokeWidth={2}
                   connectNulls
                 />
               ),
